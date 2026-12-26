@@ -3,9 +3,11 @@ using MediatR;
 using Application.CQRS.Queries.HeatCalc;
 using Application.DTOs.HeatCalc;
 using WebApplication.Models.Requests.HeatCalc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace WebApplication.Controllers
 {
+	[Authorize]
 	public class HeatCalcController : BaseApiController
 	{
 
