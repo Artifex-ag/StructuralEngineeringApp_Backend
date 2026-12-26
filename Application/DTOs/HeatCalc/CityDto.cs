@@ -1,0 +1,10 @@
+﻿namespace Application.DTOs.HeatCalc
+{
+	public class CityDto
+	{
+		public int Id { get; set; }
+		public required string Name { get; set; }
+
+		public int RegionId { get; set; }
+	}
+}
