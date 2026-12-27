@@ -1,6 +1,6 @@
-﻿using Application.CQRS.Commands.Auth;
+﻿using Application.Common.Interfaces;
+using Application.CQRS.Commands.Auth;
 using Application.DTOs.Auth;
-using Application.Interfaces;
 using Domain.Common;
 using Domain.Entities.Auth;
 using Domain.Interfaces.Repositories.Auth;

@@ -1,13 +1,17 @@
 using Application;
+using Application.Common.Interfaces;
+using Application.CQRS.Commands.Auth;
 using Application.Handlers.Auth;
 using Application.Handlers.HeatCalc;
-using Application.Interfaces;
+using Application.Validators.Auth;
 using DataContext.Dapper;
 using DataContext.EFCore;
+using DnsClient;
 using Domain.Entities.Auth;
 using Domain.Interfaces;
 using Domain.Interfaces.Repositories.Auth;
 using Domain.Interfaces.Repositories.HeatCalc;
+using FluentValidation;
 using Infrastructure.Repositories.ReadRepository.Auth;
 using Infrastructure.Repositories.ReadRepository.HeatCalc;
 using Infrastructure.Repositories.WriteRepository.Auth;
@@ -19,6 +23,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
+using System.Net.Http.Headers;
 using System.Reflection;
 using System.Text;
 
@@ -40,6 +45,7 @@ builder.Services.AddAutoMapper(config =>
 builder.Services.AddMediatR(config =>
 {
 	config.RegisterServicesFromAssembly(typeof(AppLayerAssemblyReference).Assembly);
+	config.AddOpenBehavior(typeof(ValidationBehavior<,>));
 });
 
 #region register ORMs
@@ -135,6 +141,9 @@ builder.Services.AddScoped<LoginHandler>();
 builder.Services.AddScoped<RegisterHandler>();
 builder.Services.AddScoped<RefreshTokenHandler>();
 
+// Validators
+builder.Services.AddScoped<IValidator<RegisterCommand>, RegisterValidator>();
+
 // Heat calculator
 builder.Services.AddScoped<GetBasicSettingsHandler>();
 builder.Services.AddScoped<GetCityWeatherDataHandler>();
@@ -149,6 +158,18 @@ builder.Services.AddScoped<IUnitOfWork<IAuthDbContext>>(sp =>
 
 builder.Services.AddScoped<IUnitOfWork<IHeatCalcDbContext>>(sp =>
 	new UnitOfWork<IHeatCalcDbContext>(sp.GetRequiredService<HeatCalcDbContext>()));
+// register validation services
+builder.Services.AddSingleton<ILookupClient>(new LookupClient());
+builder.Services.AddScoped<IMailRouteChecker, DnsMailRouteChecker>();
+
+builder.Services.AddHttpClient<IEmailVerifier, QualisendVerifier>(client =>
+{
+	client.BaseAddress = new Uri("https://app.qualisend.com/api/v1/");
+	client.Timeout = TimeSpan.FromSeconds(10);
+	client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
+		"Bearer", builder.Configuration["Qualisend:ApiKey"]);
+});
+
 #endregion
 
 #region Authentication & Authorisation stuff
@@ -157,10 +178,10 @@ builder.Services.AddScoped<IUnitOfWork<IHeatCalcDbContext>>(sp =>
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
 	// Password settings
-	options.Password.RequireDigit = true;
-	options.Password.RequireLowercase = true;
-	options.Password.RequireUppercase = true;
-	options.Password.RequireNonAlphanumeric = true;
+	options.Password.RequireDigit = false;
+	options.Password.RequireLowercase = false;
+	options.Password.RequireUppercase = false;
+	options.Password.RequireNonAlphanumeric = false;
 	options.Password.RequiredLength = 8;
 	// Lockout settings
 	options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
@@ -201,6 +222,7 @@ builder.Services.AddAuthentication(options =>
 			?? throw new InvalidOperationException("Jwt:Key not found")))
 	};
 });
+
 
 #endregion
 
