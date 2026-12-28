@@ -1,8 +1,9 @@
-﻿using Application.CQRS.Commands.Auth;
+﻿using Application.Common.Interfaces;
+using Application.CQRS.Commands.Auth;
 using Application.DTOs.Auth;
-using Application.Interfaces;
 using Domain.Common;
 using Domain.Entities.Auth;
+using Domain.Interfaces;
 using Domain.Interfaces.Repositories.Auth;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
@@ -14,12 +15,20 @@ namespace Application.Handlers.Auth
 		private readonly UserManager<ApplicationUser> _userManager;
 		private readonly IJwtGenerator _jwtGenerator;
 		private readonly IUserReadRepository _userReadRepository;
+		private readonly IRefreshTokenWriteRepository _refreshTokenWriteRepository;
+		private readonly IUnitOfWork<IAuthDbContext> _unitOfWork;
 
-		public RegisterHandler(IUserReadRepository userReadRepository, UserManager<ApplicationUser> userManager, IJwtGenerator jwtGenerator)
+		public RegisterHandler(IUserReadRepository userReadRepository,
+								UserManager<ApplicationUser> userManager,
+								IJwtGenerator jwtGenerator,
+								IRefreshTokenWriteRepository refreshTokenWriteRepository,
+								IUnitOfWork<IAuthDbContext> unitOfWork)
 		{
 			_userReadRepository = userReadRepository;
 			_userManager = userManager;
 			_jwtGenerator = jwtGenerator;
+			_refreshTokenWriteRepository = refreshTokenWriteRepository;
+			_unitOfWork = unitOfWork;
 		}
 		public async Task<Result<UserDto>> Handle(RegisterCommand command, CancellationToken token)
 		{
@@ -62,6 +71,10 @@ namespace Application.Handlers.Auth
 			// если все хорошо 
 			var accessToken = _jwtGenerator.CreateToken(user);
 			var refreshToken = _jwtGenerator.GenerateRefreshToken(user);
+
+			// сохраняем рефреш токен в БД
+			await _refreshTokenWriteRepository.AddAsync(refreshToken, token);
+			await _unitOfWork.SaveAsync(token);
 
 			// возвращаем контроллеру данные для claims
 			return new UserDto

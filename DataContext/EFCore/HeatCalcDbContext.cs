@@ -1,6 +1,6 @@
 ﻿using Domain.Entities.HeatCalc;
-using Application.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using Application.Common.Interfaces;
 
 namespace DataContext.EFCore
 {

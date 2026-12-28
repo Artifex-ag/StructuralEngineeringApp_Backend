@@ -2,9 +2,9 @@
 using Domain.Common;
 using MediatR;
 
-namespace Application.CQRS.Queries.Auth
+namespace Application.CQRS.Commands.Auth
 {
-	public sealed record LoginQuery(
+	public sealed record LoginCommand(
 		string Email,
 		string Password
 		) : IRequest<Result<UserDto>> { }
