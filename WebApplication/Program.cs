@@ -143,6 +143,7 @@ builder.Services.AddScoped<RefreshTokenHandler>();
 
 // Validators
 builder.Services.AddScoped<IValidator<RegisterCommand>, RegisterValidator>();
+builder.Services.AddScoped<IValidator<LoginCommand>, LoginValidator>();
 
 // Heat calculator
 builder.Services.AddScoped<GetBasicSettingsHandler>();
@@ -182,7 +183,7 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 	options.Password.RequireLowercase = false;
 	options.Password.RequireUppercase = false;
 	options.Password.RequireNonAlphanumeric = false;
-	options.Password.RequiredLength = 8;
+	options.Password.RequiredLength = 15;
 	// Lockout settings
 	options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
 	options.Lockout.MaxFailedAccessAttempts = 5;

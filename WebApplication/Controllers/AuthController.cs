@@ -30,7 +30,7 @@ namespace WebApplication.Controllers
 		[HttpPost("login")]
 		public async Task<IActionResult> Login([FromBody] LoginRequest request, CancellationToken token)
 		{
-			var loginQuery = new LoginQuery(
+			var loginQuery = new LoginCommand(
 				request.Email,
 				request.Password
 				);

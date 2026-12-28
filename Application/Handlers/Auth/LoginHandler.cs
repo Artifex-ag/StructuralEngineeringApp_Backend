@@ -1,5 +1,5 @@
 ﻿using Application.Common.Interfaces;
-using Application.CQRS.Queries.Auth;
+using Application.CQRS.Commands.Auth;
 using Application.DTOs.Auth;
 using Domain.Common;
 using Domain.Entities.Auth;
@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Identity;
 
 namespace Application.Handlers.Auth
 {
-	public class LoginHandler : IRequestHandler<LoginQuery, Result<UserDto>>
+	public class LoginHandler : IRequestHandler<LoginCommand, Result<UserDto>>
 	{
 		private readonly UserManager<ApplicationUser> _userManager;
 		private readonly SignInManager<ApplicationUser> _signInManager;
@@ -24,7 +24,7 @@ namespace Application.Handlers.Auth
 			_jwtGenerator = jwtGenerator;
 		}
 
-		public async Task<Result<UserDto>> Handle(LoginQuery query, CancellationToken token)
+		public async Task<Result<UserDto>> Handle(LoginCommand query, CancellationToken token)
 		{
 			// проверяем на наличие юзера по email
 			var user = await _userManager.FindByEmailAsync(query.Email);
